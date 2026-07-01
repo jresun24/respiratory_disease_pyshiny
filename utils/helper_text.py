@@ -1,5 +1,19 @@
+from importlib.util import module_from_spec, spec_from_file_location
+from pathlib import Path
+
 from shiny.ui import modal_show, modal, modal_button
 from htmltools import TagList, tags
+
+
+def _load_bronze_sources():
+    sources_path = Path(__file__).resolve().parents[2] / "data_lake" / "bronze" / "respiratory_disease_sources.py"
+    spec = spec_from_file_location("respiratory_disease_sources", sources_path)
+    module = module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+bronze_sources = _load_bronze_sources()
 
 about_text = TagList(
     tags.h3("About"),
@@ -65,28 +79,19 @@ dataset_information = TagList(
         tags.li(
             tags.a(
                 "World Bank",
-                href=(
-                    "https://data.worldbank.org/indicator/"
-                    + "EN.ATM.PM25.MC.M3"
-                ),
+                href=bronze_sources.WORLD_BANK_PM25_URL,
             )
         ),
         tags.li(
             tags.a(
                 "OECD",
-                href=(
-                    "https://stats.oecd.org/"
-                    + "Index.aspx?DataSetCode=EXP_PM2_5"
-                ),
+                href=bronze_sources.OECD_PM25_URL,
             )
         ),
         tags.li(
             tags.a(
                 "Our World in Data",
-                href=(
-                    "https://ourworldindata.org/"
-                    + "grapher/respiratory-disease-death-rate"
-                ),
+                href=bronze_sources.OUR_WORLD_IN_DATA_RESPIRATORY_DEATH_RATE_URL,
             )
         ),
     ),
